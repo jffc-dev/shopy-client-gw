@@ -23,7 +23,7 @@ export class ProductsController {
 
   @Post()
   create(@Body() createProductDto: CreateProductDto) {
-    return this.natsClient.send({ cmd: 'create_product' }, createProductDto);
+    return this.natsClient.send('create_product', createProductDto);
   }
 
   @Get()
