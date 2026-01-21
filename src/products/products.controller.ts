@@ -23,21 +23,18 @@ export class ProductsController {
 
   @Post()
   create(@Body() createProductDto: CreateProductDto) {
-    return this.natsClient.send('create_product', createProductDto);
+    return this.natsClient.send('create.product', createProductDto);
   }
 
   @Get()
   findAll(@Query() paginationDto: PaginationDto) {
-    return this.natsClient.send(
-      { cmd: 'find_all_products' },
-      { ...paginationDto },
-    );
+    return this.natsClient.send('find.all.products', { ...paginationDto });
   }
 
   @Get(':id')
   async findOne(@Param('id') id: string) {
     // return this.natsClient
-    //   .send<GetOneProductDto>({ cmd: 'find_one_product' }, { id: Number(id) })
+    //   .send<GetOneProductDto>('find.one.product', { id: Number(id) })
     //   .pipe(
     //     catchError((error) => {
     //       throw new RpcException(error);
@@ -45,7 +42,7 @@ export class ProductsController {
     //   );
     try {
       const product: GetOneProductDto = await firstValueFrom(
-        this.natsClient.send({ cmd: 'find_one_product' }, { id }),
+        this.natsClient.send('find.one.product', { id }),
       );
       return product;
     } catch (error) {
@@ -60,10 +57,10 @@ export class ProductsController {
   ) {
     try {
       const product: GetOneProductDto = await firstValueFrom(
-        this.natsClient.send(
-          { cmd: 'update_product' },
-          { id: +id, ...updateProductDto },
-        ),
+        this.natsClient.send('update.product', {
+          id: +id,
+          ...updateProductDto,
+        }),
       );
       return product;
     } catch (error) {
@@ -75,7 +72,7 @@ export class ProductsController {
   async remove(@Param('id') id: string) {
     try {
       const product: GetOneProductDto = await firstValueFrom(
-        this.natsClient.send({ cmd: 'delete_product' }, { id: +id }),
+        this.natsClient.send('delete.product', { id: +id }),
       );
       return product;
     } catch (error) {
